@@ -14,10 +14,11 @@
     "typecheck-app": "node node_modules/typescript/lib/tsc.js -p tsconfig.app.json --noEmit",
     "typecheck-node": "node node_modules/typescript/lib/tsc.js -p tsconfig.node.json --noEmit",
     "postinstall": "electron-builder install-app-deps",
-    "test": "vitest run",
+    "test": "node scripts/run-tests.mjs run",
     "spike:fingerprint": "node scripts/compare-fingerprint.mjs",
     "spike:db": "node scripts/test-db.mjs",
-    "selftest": "vite build && electron . --selftest"
+    "selftest": "vite build && electron . --selftest",
+    "test:watch": "node scripts/run-tests.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",

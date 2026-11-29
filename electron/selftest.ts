@@ -5,6 +5,12 @@
 import { BrowserWindow } from 'electron'
 import path from 'node:path'
 import { registerSpikeHandlers } from './ipc/spike'
+import fs from 'node:fs'
+import os from 'node:os'
+import Database from 'better-sqlite3'
+import { MIGRATIONS } from './db/migrations'
+import { runMigrations } from './db/migrate'
+import { dataDir } from './licensing/files'
 import { readDbSnapshot } from './db/spikeDb'
 import { listPrinters } from './hardware/printers'
 import { probePrinter } from './hardware/winspool'
@@ -34,6 +40,23 @@ export async function runSelfTest(): Promise<number> {
     return { results, expectedFailureForMissingPrinter: bad }
   })
   await step('label html preview (pdf pages + media box, png; no printing)', () => renderLabelPreview())
+  await step('migrate a COPY of the live DB (original untouched)', () => {
+    const src = path.join(dataDir(), 'EZPos.db')
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ezpos-migcopy-'))
+    const copy = path.join(dir, 'EZPos.db')
+    fs.copyFileSync(src, copy)
+    const before = fs.statSync(src).mtimeMs
+    const db = new Database(copy)
+    try {
+      const r = runMigrations(db, MIGRATIONS, copy)
+      const again = runMigrations(db, MIGRATIONS, copy)
+      if (fs.statSync(src).mtimeMs !== before) throw new Error('original DB was modified')
+      return { ...r, backupExists: r.backupPath ? fs.existsSync(r.backupPath) : false, secondRunApplied: again.applied.length }
+    } finally {
+      db.close()
+      fs.rmSync(dir, { recursive: true, force: true })
+    }
+  })
   await step('db snapshot', () => readDbSnapshot())
   await step('device fingerprint', () => getDeviceFingerprint())
   await step('license (files only)', () => buildOfflineReport())
