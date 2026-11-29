@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net6.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>FingerprintSpike</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The ORIGINAL, unmodified algorithm from the WPF app. Linked, not copied, so this tool can
+         never drift from what the shipped app computes. Override the path with
+         -p:WpfRepo=... if the repos live elsewhere. -->
+    <Compile Include="$(WpfRepo)\src\Infrastructure\Licensing\DeviceFingerprint.cs"
+             Link="Original\DeviceFingerprint.cs" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <WpfRepo Condition="'$(WpfRepo)' == ''">$(MSBuildThisFileDirectory)..\..\..\EZPos-System</WpfRepo>
+  </PropertyGroup>
+
+</Project>

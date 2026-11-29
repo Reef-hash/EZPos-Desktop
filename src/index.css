@@ -1,0 +1,145 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter/wght.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens (copied from EZOffice; EZPos-specific design pass comes in Phase 1).
+ * Source of truth: docs/DESIGN_SYSTEM.md — keep both in sync.
+ * Tailwind v4 turns every `--color-*` / `--radius-*` / `--shadow-*` / `--font-*`
+ * variable below into matching utility classes (e.g. --color-primary-700 -> bg-primary-700).
+ */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Primary — Navy (brand, from designeqp/EZOffice Logo.pdf; 600 = brand navy #14213d) */
+  --color-primary-50: #eef2f9;
+  --color-primary-100: #dbe3f1;
+  --color-primary-200: #b9c7e1;
+  --color-primary-300: #8fa4cb;
+  --color-primary-400: #5f7bab;
+  --color-primary-500: #3a5586;
+  --color-primary-600: #14213d;
+  --color-primary-700: #0e1830;
+  --color-primary-800: #0a1224;
+  --color-primary-900: #060b17;
+
+  /* Accent — Amber (brand secondary; the "present" cell in the logo). Highlights only, never body text */
+  --color-accent-50: #fff8eb;
+  --color-accent-100: #feefd0;
+  --color-accent-200: #fcdca0;
+  --color-accent-300: #f9c46b;
+  --color-accent-400: #f5b04c;
+  --color-accent-500: #f2a33a;
+  --color-accent-600: #d98a1f;
+  --color-accent-700: #b06d14;
+
+  /* Ink — navy-black, used for high-emphasis ("dark") buttons only */
+  --color-ink-700: #2c3e63;
+  --color-ink-800: #1b2a47;
+  --color-ink-900: #0f1a30;
+  --color-ink-950: #080f1d;
+
+  /* Neutral — Slate */
+  --color-neutral-50: #f8fafc;
+  --color-neutral-100: #f1f5f9;
+  --color-neutral-200: #e2e8f0;
+  --color-neutral-300: #cbd5e1;
+  --color-neutral-400: #94a3b8;
+  --color-neutral-500: #64748b;
+  --color-neutral-600: #475569;
+  --color-neutral-700: #334155;
+  --color-neutral-800: #1e293b;
+  --color-neutral-900: #0f172a;
+
+  /* Semantic — Success (mint green) */
+  --color-success-50: #f0fdf4;
+  --color-success-100: #dcfce7;
+  --color-success-600: #16a34a;
+  --color-success-700: #15803d;
+  --color-success-800: #166534;
+
+  /* Semantic — Warning (peach/orange) */
+  --color-warning-50: #fff7ed;
+  --color-warning-100: #ffedd5;
+  --color-warning-600: #ea580c;
+  --color-warning-700: #c2410c;
+  --color-warning-800: #9a3412;
+
+  /* Semantic — Error (coral/red) */
+  --color-error-50: #fef2f2;
+  --color-error-100: #fee2e2;
+  --color-error-600: #dc2626;
+  --color-error-700: #b91c1c;
+  --color-error-800: #991b1b;
+
+  /* Semantic — Info/secondary (navy — intentionally matches brand primary, see DESIGN_SYSTEM.md) */
+  --color-info-50: #eef2f9;
+  --color-info-100: #dbe3f1;
+  --color-info-600: #14213d;
+  --color-info-700: #0e1830;
+  --color-info-800: #0a1224;
+
+  /* Structural roles (map onto the scales above; change here, not at call sites) */
+  --color-background: #f3f5f9;
+  --color-surface: #ffffff;
+  --color-border: var(--color-neutral-200);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+
+  --shadow-sm: 0 1px 3px 0 rgb(20 33 61 / 0.06), 0 1px 2px -1px rgb(20 33 61 / 0.04);
+  --shadow-md: 0 8px 24px -4px rgb(20 33 61 / 0.10), 0 4px 8px -4px rgb(20 33 61 / 0.06);
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-neutral-900);
+  font-feature-settings: "cv11", "ss01";
+}
+
+.dark {
+  /* Navy primary has no contrast on dark surfaces — lift it to a lighter steel blue */
+  --color-primary-50: #16233f;
+  --color-primary-100: #1c2d52;
+  --color-primary-600: #5b7bb8;
+  --color-primary-700: #6f8ec9;
+  --color-primary-800: #86a3d6;
+  --color-info-50: #16233f;
+  --color-info-100: #1c2d52;
+  --color-info-600: #5b7bb8;
+  --color-info-700: #8fabdc;
+  --color-info-800: #a9c0e6;
+  --color-background: #0b1220;
+  --color-surface: #111a2e;
+  --color-border: #1f2b45;
+  --color-neutral-50: #1c1c1f;
+  --color-neutral-100: #27272a;
+  --color-neutral-200: #27272a;
+  --color-neutral-300: #3f3f46;
+  --color-neutral-400: #71717a;
+  --color-neutral-500: #a1a1aa;
+  --color-neutral-600: #cbd5e1;
+  --color-neutral-700: #d4d4d8;
+  --color-neutral-800: #f1f5f9;
+  --color-neutral-900: #f4f4f5;
+  color-scheme: dark;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateX(100%); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes toast-out {
+  from { opacity: 1; transform: translateX(0); }
+  to   { opacity: 0; transform: translateX(100%); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
