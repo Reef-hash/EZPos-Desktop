@@ -11,3 +11,4 @@ release
 .idea
 spike/**/bin
 spike/**/obj
+data

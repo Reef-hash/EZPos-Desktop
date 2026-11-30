@@ -70,7 +70,20 @@ export interface LicenseReportView {
   machine: string
 }
 
+export interface AppStatus {
+  version: string
+  schemaVersion: number
+  dbPath: string
+  /** Migrations applied on this start (empty when up to date). */
+  migrationsApplied: string[]
+  /** Pre-migration backup taken on this start, if any. */
+  backupPath: string | null
+}
+
 export interface EzPosApi {
+  app: {
+    status: () => Promise<Result<AppStatus>>
+  }
   printers: {
     list: () => Promise<Result<PrinterSummary[]>>
   }

@@ -8,9 +8,11 @@ import { dirname } from 'node:path'
 Object.defineProperty(globalThis, '__filename', { value: fileURLToPath(import.meta.url), writable: false, configurable: true })
 Object.defineProperty(globalThis, '__dirname', { value: dirname(fileURLToPath(import.meta.url)), writable: false, configurable: true })
 
-import { app, BrowserWindow } from 'electron'
+import { app, BrowserWindow, dialog } from 'electron'
 import log from 'electron-log/main'
 import path from 'node:path'
+import { closeDb, initDatabase } from './db/connection'
+import { registerAppHandlers } from './ipc/app'
 import { registerSpikeHandlers } from './ipc/spike'
 import { runSelfTest } from './selftest'
 
@@ -45,9 +47,22 @@ void app.whenReady().then(async () => {
     app.exit(failures === 0 ? 0 : 1)
     return
   }
+  try {
+    // Migrates (with a pre-migration backup) before any window can touch the data.
+    const init = initDatabase()
+    log.info('[DB] schema v' + init.migration.toVersion + ', applied: ' + (init.migration.applied.join(', ') || 'none') + (init.migration.backupPath ? ', backup: ' + init.migration.backupPath : ''))
+    registerAppHandlers(init)
+  } catch (err) {
+    log.error('[DB] startup failed', err)
+    dialog.showErrorBox('EZPos cannot start', err instanceof Error ? err.message : String(err))
+    app.exit(1)
+    return
+  }
   registerSpikeHandlers()
   createWindow()
 })
+
+app.on('will-quit', closeDb)
 
 // Electron quits on its own when the last window closes unless a listener exists. The self-test creates
 // short-lived hidden windows, so it registers a listener that deliberately does nothing.

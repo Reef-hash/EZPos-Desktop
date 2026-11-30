@@ -4,6 +4,8 @@
 // Physical printing and the API revalidate are explicit, separate actions in the UI.
 import { BrowserWindow } from 'electron'
 import path from 'node:path'
+import { closeDb, initDatabase } from './db/connection'
+import { registerAppHandlers } from './ipc/app'
 import { registerSpikeHandlers } from './ipc/spike'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -63,11 +65,17 @@ export async function runSelfTest(): Promise<number> {
 
   await step('renderer IPC round trip (built dist/index.html + preload; read-only calls only)', async () => {
     registerSpikeHandlers()
-    const win = new BrowserWindow({ show: false, webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: false } })
+    // Fresh temp DB: the self-test must never migrate the live database.
+    const tmpDb = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ezpos-selftest-')), 'EZPos.db')
+    registerAppHandlers(initDatabase(tmpDb))
+    const win = new BrowserWindow({ show: false, width: 1280, height: 800, webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: false } })
     try {
       await win.loadFile(path.join(__dirname, '../dist/index.html'))
       const js = (code: string): Promise<unknown> => win.webContents.executeJavaScript(code)
+      await new Promise((r) => setTimeout(r, 500))
+      fs.writeFileSync(path.join(os.tmpdir(), 'ezpos-shell.png'), (await win.webContents.capturePage()).toPNG())
       const title = await js('document.querySelector("h1")?.textContent ?? null')
+      const footer = await js('document.querySelector("aside")?.textContent ?? null')
       const printersRes = (await js('window.api.printers.list()')) as { ok: boolean; data?: unknown[] }
       const dbRes = (await js('window.api.db.snapshot()')) as { ok: boolean; data?: { productCount: number } }
       const fpRes = (await js('window.api.device.fingerprint()')) as { ok: boolean; data?: { deviceId: string } }
@@ -75,9 +83,10 @@ export async function runSelfTest(): Promise<number> {
       if (!title) throw new Error('renderer did not render the spike page')
       if (!printersRes.ok || !dbRes.ok || !fpRes.ok) throw new Error('an IPC call failed')
       if (badArg.ok) throw new Error('empty printer name was not rejected by zod')
-      return { title, printers: printersRes.data?.length, products: dbRes.data?.productCount, deviceId: fpRes.data?.deviceId, emptyPrinterRejected: badArg.error }
+      return { title, sidebar: footer, printers: printersRes.data?.length, products: dbRes.data?.productCount, deviceId: fpRes.data?.deviceId, emptyPrinterRejected: badArg.error }
     } finally {
       win.destroy()
+      closeDb()
     }
   })
 

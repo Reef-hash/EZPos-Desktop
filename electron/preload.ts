@@ -3,6 +3,9 @@ import { contextBridge, ipcRenderer } from 'electron'
 import type { EzPosApi } from '../src/shared/types/api'
 
 const api: EzPosApi = {
+  app: {
+    status: () => ipcRenderer.invoke('app:status'),
+  },
   printers: {
     list: () => ipcRenderer.invoke('printers:list'),
   },

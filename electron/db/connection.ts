@@ -12,7 +12,14 @@ import { runMigrations, type MigrationResult } from './migrate'
 
 let db: Database.Database | null = null
 
+/**
+ * Production: %ProgramData%\EZPos\EZPos.db (shared with the WPF app).
+ * Dev (vite dev server): ./data/EZPos.dev.db, so "npm run dev" never migrates a real client database.
+ * EZPOS_DB_PATH overrides both (e.g. to point dev at a COPY of a client DB).
+ */
 export function resolveDbPath(): string {
+  if (process.env.EZPOS_DB_PATH) return process.env.EZPOS_DB_PATH
+  if (process.env.VITE_DEV_SERVER_URL) return path.resolve(process.cwd(), 'data', 'EZPos.dev.db')
   return path.join(dataDir(), 'EZPos.db')
 }
 
