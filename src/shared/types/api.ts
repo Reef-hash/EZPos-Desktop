@@ -81,6 +81,21 @@ export interface AppStatus {
 }
 
 export interface EzPosApi {
+  products: {
+    list: () => Promise<Result<Product[]>>
+    create: (input: ProductInput) => Promise<Result<Product>>
+    update: (id: number, input: ProductInput) => Promise<Result<Product>>
+    delete: (id: number) => Promise<Result<null>>
+    /** A free internal barcode (EZP000123) for a new product, or for the product being edited. */
+    nextBarcode: (id: number | null) => Promise<Result<string>>
+  }
+  categories: {
+    list: () => Promise<Result<Category[]>>
+    add: (name: string) => Promise<Result<null>>
+    rename: (oldName: string, newName: string) => Promise<Result<null>>
+    /** Products in the category move to 'General'. */
+    delete: (name: string) => Promise<Result<null>>
+  }
   app: {
     status: () => Promise<Result<AppStatus>>
   }
@@ -112,4 +127,30 @@ declare global {
   interface Window {
     api: EzPosApi
   }
+}
+
+export type UnitType = 'Unit' | 'Pack' | 'Weight'
+
+export interface Product {
+  id: number
+  barcode: string
+  name: string
+  price: number
+  costPrice: number | null
+  stock: number
+  category: string
+  reorderLevel: number
+  unitType: UnitType
+  /** Base units in one pack (1 unless unitType is 'Pack'). */
+  conversionRate: number
+  /** For packs: the Unit product whose stock is deducted on sale. */
+  parentProductId: number | null
+}
+
+/** What the product form sends. The service owns the id, MaxStock, LastUpdated and barcode format. */
+export type ProductInput = Omit<Product, 'id'>
+
+export interface Category {
+  name: string
+  productCount: number
 }

@@ -30,6 +30,7 @@ export interface TableProps<T> {
   isLoading?: boolean
   emptyState?: EmptyState
   onRowClick?: (row: T) => void
+  onRowDoubleClick?: (row: T) => void
   className?: string
 }
 
@@ -48,6 +49,7 @@ export function Table<T>({
   isLoading = false,
   emptyState,
   onRowClick,
+  onRowDoubleClick,
   className,
 }: TableProps<T>) {
   const [sortKey, setSortKey] = useState<string | null>(null)
@@ -168,9 +170,10 @@ export function Table<T>({
               <tr
                 key={rowKey(row)}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
+                onDoubleClick={onRowDoubleClick ? () => onRowDoubleClick(row) : undefined}
                 className={cn(
                   'border-t border-neutral-200',
-                  onRowClick && 'cursor-pointer hover:bg-neutral-50',
+                  (onRowClick || onRowDoubleClick) && 'cursor-pointer hover:bg-neutral-50',
                 )}
               >
                 {columns.map((column) => (

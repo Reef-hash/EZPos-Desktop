@@ -13,6 +13,7 @@ import log from 'electron-log/main'
 import path from 'node:path'
 import { closeDb, initDatabase } from './db/connection'
 import { registerAppHandlers } from './ipc/app'
+import { registerProductHandlers } from './ipc/products'
 import { registerSpikeHandlers } from './ipc/spike'
 import { runSelfTest } from './selftest'
 
@@ -52,6 +53,7 @@ void app.whenReady().then(async () => {
     const init = initDatabase()
     log.info('[DB] schema v' + init.migration.toVersion + ', applied: ' + (init.migration.applied.join(', ') || 'none') + (init.migration.backupPath ? ', backup: ' + init.migration.backupPath : ''))
     registerAppHandlers(init)
+    registerProductHandlers(init.db)
   } catch (err) {
     log.error('[DB] startup failed', err)
     dialog.showErrorBox('EZPos cannot start', err instanceof Error ? err.message : String(err))

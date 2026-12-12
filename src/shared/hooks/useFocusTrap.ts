@@ -24,10 +24,10 @@ export function useFocusTrap(isOpen: boolean) {
 
     // Set initial focus
     const focusable = getFocusableElements()
-    if (focusable.length > 0) {
-      focusable[0].focus()
-    } else {
-      container.focus()
+    // A child with autoFocus already has it; leave it there.
+    if (!container.contains(document.activeElement)) {
+      if (focusable.length > 0) focusable[0].focus()
+      else container.focus()
     }
 
     const handleKeyDown = (e: KeyboardEvent) => {

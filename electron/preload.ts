@@ -3,6 +3,19 @@ import { contextBridge, ipcRenderer } from 'electron'
 import type { EzPosApi } from '../src/shared/types/api'
 
 const api: EzPosApi = {
+  products: {
+    list: () => ipcRenderer.invoke('products:list'),
+    create: (input) => ipcRenderer.invoke('products:create', input),
+    update: (id, input) => ipcRenderer.invoke('products:update', { id, input }),
+    delete: (id) => ipcRenderer.invoke('products:delete', id),
+    nextBarcode: (id) => ipcRenderer.invoke('products:nextBarcode', id),
+  },
+  categories: {
+    list: () => ipcRenderer.invoke('categories:list'),
+    add: (name) => ipcRenderer.invoke('categories:add', name),
+    rename: (oldName, newName) => ipcRenderer.invoke('categories:rename', { oldName, newName }),
+    delete: (name) => ipcRenderer.invoke('categories:delete', name),
+  },
   app: {
     status: () => ipcRenderer.invoke('app:status'),
   },

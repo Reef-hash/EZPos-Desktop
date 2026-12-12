@@ -33,12 +33,14 @@ const sizeClasses: Record<ButtonSize, string> = {
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   (
-    { variant = 'primary', size = 'md', isLoading = false, disabled, className, children, ...props },
+    { variant = 'primary', size = 'md', isLoading = false, disabled, className, children, type = 'button', ...props },
     ref,
   ): ReactNode => {
     return (
       <button
         ref={ref}
+        // Not the HTML default: an untyped button inside a form would be pressed by Enter.
+        type={type}
         disabled={disabled || isLoading}
         aria-busy={isLoading || undefined}
         className={cn(

@@ -14,11 +14,17 @@ export const categoryFk: Migration = {
 }
 
 /**
- * Fills CategoryId from the text column for products that have none, creating missing Categories rows.
- * Also called on every startup: if a client rolled back to WPF and added products there, those rows have
- * a Category name but no CategoryId, and would otherwise be invisible to category-based code.
+ * Makes CategoryId agree with the text column, creating missing Categories rows. The text column wins
+ * because WPF only writes that one. Also called on every startup: after a rollback to WPF, products added
+ * there have no CategoryId and products re-categorised there have a stale one.
  */
 export function reconcileCategoryIds(db: import('better-sqlite3').Database): number {
-  db.exec("INSERT OR IGNORE INTO Categories (Name) SELECT DISTINCT Category FROM Products WHERE CategoryId IS NULL AND Category IS NOT NULL AND Category != ''")
-  return db.prepare('UPDATE Products SET CategoryId = (SELECT Id FROM Categories WHERE Name = Products.Category) WHERE CategoryId IS NULL').run().changes
+  db.exec("INSERT OR IGNORE INTO Categories (Name) SELECT DISTINCT Category FROM Products WHERE Category IS NOT NULL AND Category != ''")
+  return db
+    .prepare(
+      `UPDATE Products SET CategoryId = (SELECT Id FROM Categories WHERE Name = Products.Category)
+       WHERE Category IS NOT NULL AND Category != ''
+         AND CategoryId IS NOT (SELECT Id FROM Categories WHERE Name = Products.Category)`,
+    )
+    .run().changes
 }
